@@ -155,49 +155,42 @@
   }
   setupFilm();
 
+  // Администратор подтверждает время в переписке. Сайт только готовит текст.
   const booking = one('#booking');
   const time = one('#time');
+  const format = one('#format');
   const channels = {tg: 'https://t.me/beflexifit', wa: 'https://wa.me/79309880007'};
   const intro = 'Здравствуйте! Хочу записаться на пилатес на реформере на бульваре Генерала Карбышева, 16.';
-  const formats = {
-    group: 'Интересует мини-группа до 3 человек.',
-    solo: 'Хочу заниматься индивидуально с тренером.',
-    any: 'Помогите, пожалуйста, выбрать между мини-группой и индивидуальным занятием.'
-  };
   function updateChats(root, message) {
     all('[data-chat]', root).forEach(link => {
       link.href = channels[link.dataset.chat] + '?text=' + encodeURIComponent(message);
     });
   }
   function draft() {
-    const format = one('input[name=format]:checked', booking).value;
     const when = time.value.trim();
-    const first = booking.dataset.mode === 'price'
-      ? 'Здравствуйте! Интересует пилатес на реформере на бульваре Генерала Карбышева, 16.'
-      : intro;
-    const description = booking.dataset.mode === 'price' && format === 'any'
-      ? 'Рассматриваю и мини-группу, и индивидуальные занятия.'
-      : formats[format];
-    const message = [first, description, when && 'Мне удобно ' + when, 'Подскажите, пожалуйста, стоимость и свободное время.'];
+    const option = format.selectedOptions[0];
+    const cost = option.dataset.cost || '';
+    one('#cost').value = cost;
+    const choice = format.value === 'any'
+      ? 'Помогите, пожалуйста, выбрать формат занятия.'
+      : option.textContent + ' · ' + cost;
+    const message = [intro, choice, when && 'Мне удобно ' + when, 'Подскажите, пожалуйста, какое время свободно?'];
     updateChats(booking, message.filter(Boolean).join('\n'));
   }
-  updateChats(one('.contacts'), intro + ' Подскажите, пожалуйста, стоимость и свободное время.');
-  booking.addEventListener('input', draft);
+  updateChats(one('.contacts'), intro + ' Подскажите, пожалуйста, какое время свободно?');
+  time.addEventListener('input', draft);
+  format.addEventListener('change', draft);
+  // При запросе всех цен сразу показываем и абонементы.
+  all('#nav a[href="#formats"], .intro .more').forEach(link => link.addEventListener('click', () => {
+    one('#plans').open = true;
+  }));
   all('[data-book]').forEach(link => link.addEventListener('click', event => {
     if (!booking.showModal) return;
     event.preventDefault();
-    const key = link.dataset.book;
-    booking.dataset.mode = key;
-    const choice = one('input[value="' + (key === 'price' ? 'any' : key) + '"]', booking);
-    choice.checked = true;
-    one('#booking-title').textContent = key === 'price' ? 'Цены и расписание' : 'Запись на занятие';
-    one('#hint').textContent = key === 'price'
-      ? 'Отправьте вопрос в удобном мессенджере. Администратор пришлёт цены и расписание.'
-      : 'Отправьте сообщение в удобном мессенджере. Администратор уточнит стоимость и подтвердит время.';
+    format.value = link.dataset.book;
     draft();
     booking.showModal();
     booking.scrollTop = 0;
-    choice.focus({preventScroll:true});
   }));
   one('.close', booking).addEventListener('click', () => booking.close());
   booking.addEventListener('click', event => {
@@ -223,7 +216,8 @@
     buttons.forEach(item => showReason(item, item === selected));
   }
   reasons.style.setProperty('--rows', buttons.length);
-  selectReason(selected);
+  if (compact.matches) buttons.forEach(button => showReason(button, false));
+  else selectReason(selected);
   reasons.classList.add('ready');
   buttons.forEach((button, i) => {
     button.addEventListener('click', () => {

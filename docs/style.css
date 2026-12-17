@@ -24,11 +24,11 @@ h1,h2,h3{font-family:var(--head);line-height:1.13;font-weight:300;letter-spacing
 h2{font-size:clamp(34px,3.35vw,52px)}
 h3{font-size:clamp(24px,2vw,33px);font-weight:350}
 a{color:inherit;text-decoration:none}
-button,input{color:inherit;font:inherit}
+button,input,select{color:inherit;font:inherit}
 button,fieldset{border:0;padding:0;background:none}
 button,summary{cursor:pointer}
 a,button,summary{touch-action:manipulation;transition:background .2s,color .2s,border-color .2s}
-a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,.film:focus-visible{outline:3px solid #d85311;outline-offset:4px}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,.film:focus-visible{outline:3px solid #d85311;outline-offset:4px}
 ::selection{background:#ffcbab;color:var(--ink)}
 img,svg{display:block}
 .ic{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -64,8 +64,11 @@ img,svg{display:block}
 h1{font-size:min(5.15vw,76px);margin:clamp(21px,1.8vw,28px) 0 clamp(22px,2vw,33px);line-height:1.1;letter-spacing:-.052em;white-space:nowrap}
 .loop{position:relative}
 .loop svg{position:absolute;pointer-events:none;left:50%;top:58%;width:122%;transform:translate(-50%,-50%);fill:none;stroke:var(--orange);stroke-width:2.6}
-.intro p{font-size:clamp(18px,1.55vw,24px);max-width:38ch;line-height:1.47;letter-spacing:-.015em;color:#493e35;text-wrap:pretty}
-.intro .actions{margin-top:clamp(30px,2.9vw,46px)}
+.intro p{font-size:clamp(18px,1.55vw,24px);max-width:42ch;line-height:1.47;letter-spacing:-.015em;color:#493e35;text-wrap:pretty}
+.intro-prices{max-width:440px;margin:clamp(16px,1.55vw,24px) 0 0;font-size:clamp(16px,1.3vw,20px)}
+.intro-prices div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:6px;border-bottom:1px solid var(--line)}
+.intro-prices dd{margin:0;color:#76452e;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.intro .actions{margin-top:clamp(22px,2vw,34px)}
 /* Видео занятия */
 .film{isolation:isolate;position:relative;overflow:hidden;border-radius:var(--radius);background:var(--night);margin:0;aspect-ratio:4/3;width:100%}
 .film video{width:100%;height:100%;object-fit:cover;display:block}
@@ -90,9 +93,13 @@ h1{font-size:min(5.15vw,76px);margin:clamp(21px,1.8vw,28px) 0 clamp(22px,2vw,33p
 html:has(.film.expanded){overflow:hidden}
 .film.expanded .film-controls,.film:fullscreen .film-controls{padding-bottom:max(6px,env(safe-area-inset-bottom))}
 .film video{cursor:pointer}
-/* Занятия */
-.formats{display:grid;grid-template-columns:1fr auto;align-items:center;padding-block:var(--space)}
-.price-link{grid-column:2;grid-row:1}
+/* Сравнение форматов и тарифы */
+.formats{padding-block:var(--space) clamp(36px,4vw,60px)}
+.formats-head,.duration,.rate,.tariffs li a{display:flex;align-items:center;gap:12px}
+.formats-head,.rate{justify-content:space-between}
+.formats-head{flex-wrap:wrap}
+.duration{font-size:clamp(16px,1.3vw,20px);color:var(--muted);gap:8px}
+.duration .ic{color:var(--clay)}
 .choices{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:clamp(28px,2.7vw,42px)}
 .choice{background:var(--sand);padding:clamp(28px,2.75vw,45px);border-radius:var(--radius);display:flex;flex-direction:column;align-items:start}
 .choice.solo{background:#f0dfd1}
@@ -101,11 +108,35 @@ html:has(.film.expanded){overflow:hidden}
 .people g{stroke:#d75213}
 .size{font-size:18px;color:#76452e;font-weight:500;margin:5px 0 16px}
 .choice p{color:#51453a;max-width:47ch;line-height:1.5;margin-bottom:24px}
-.choice .link{margin-top:auto;margin-bottom:-9px;color:var(--ink)}
-.choice .link:hover{color:#914220}
+.choice .rate{border-top:1px solid #6c442f45;padding-top:18px;margin-top:auto;width:100%;font-size:clamp(16px,1.35vw,19px);flex-wrap:wrap;gap:6px 12px}
+.rate strong{font:350 clamp(22px,2vw,30px)/1.2 var(--head);letter-spacing:-.045em;white-space:nowrap}
+.choice .link{margin:14px 0 -8px;color:#814327}
+.choice .link:hover{color:#692e14}
 .choice .link .ic{color:#a34411}
+.plans{margin-top:20px}
+.plans summary,.faq summary{list-style:none;position:relative;font-size:clamp(18px,1.45vw,22px);font-weight:450;letter-spacing:-.018em;line-height:1.35;padding:22px 44px 22px 0}
+.plans summary{color:#754129;width:fit-content;padding-block:12px}
+.plans summary::-webkit-details-marker,.faq summary::-webkit-details-marker{display:none}
+:is(.faq,.plans) summary::before,:is(.faq,.plans) summary::after{content:'';position:absolute;width:18px;top:50%;right:5px;height:2px;background:var(--clay)}
+:is(.faq,.plans) summary::after{transform:rotate(90deg)}
+details[open] summary::after{transform:none}
+:is(.faq,.plans) summary:hover{color:var(--clay)}
+.tariffs{display:grid;grid-template-columns:1fr 1fr;gap:7%;margin:26px 0 22px}
+.tariffs h3{font-size:clamp(20px,1.6vw,25px)}
+.tariffs p,.validity,.tariffs small{font-size:16px;color:var(--muted);line-height:1.45}
+.tariffs p{margin:12px 0 20px;max-width:48ch}
+.tariffs ul,.steps{list-style:none;margin:0;padding:0}
+.tariffs li{border-top:1px solid var(--line)}
+.tariffs li:last-child{border-bottom:1px solid var(--line)}
+.tariffs li a{padding:14px 0;line-height:1.35}
+.tariffs li a:hover{color:var(--clay)}
+.tariffs small{display:block;font-size:15px;margin-top:3px}
+.tariffs b{font-weight:500;margin-left:auto;white-space:nowrap}
+.tariffs .ic{color:var(--clay);width:18px}
+.validity{max-width:83ch;font-size:15px}
 /* С чем приходят на реформер */
 .benefits{background:var(--night);color:var(--paper);padding-block:clamp(54px,5.3vw,82px)}
+.goals{margin-top:16px;color:#e8d9cb;max-width:65ch;font-size:clamp(17px,1.38vw,21px);line-height:1.45;text-wrap:pretty}
 .benefits h2,.answer h3,.studio h2{text-wrap:balance}
 .reasons,.studio-grid{margin-top:clamp(30px,3vw,48px)}
 .reason{color:#f5eadd;display:flex;gap:12px;align-items:center;text-align:left;justify-content:space-between;width:100%;font-size:clamp(18px,1.52vw,23px);line-height:1.35;letter-spacing:-.015em;padding:19px 0;border-top:1px solid #ffffff3d;text-wrap:pretty}
@@ -120,12 +151,12 @@ html:has(.film.expanded){overflow:hidden}
   .ready .reason{grid-column:1;padding-right:8px;min-height:clamp(62px,5.08vw,80px)}
   .reason:last-of-type{border-bottom:1px solid #ffffff3d}
   .reason[aria-expanded=true]{font-weight:500;cursor:default}
-  .reason[aria-expanded=false] .ic{width:20px;opacity:.65;transform:rotate(-45deg)}
+  .reason[aria-expanded=false] .ic{width:20px;opacity:.72}
   .ready .answer:not([hidden]){grid-column:2;grid-row:1/-1;background:#3c3128;border-radius:var(--radius);padding:clamp(26px,3.15vw,50px);display:flex;flex-direction:column;align-items:start;justify-content:center}
   .answer .link{margin-bottom:-10px}
 }
 /* Зал на Карбышева */
-.studio{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:var(--space)}
+.studio{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:clamp(46px,5.25vw,80px)}
 .studio-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(12px,1.3vw,20px);aspect-ratio:1.95}
 .studio-grid a{display:block;position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:calc(var(--radius) * .73);background:var(--sand);cursor:zoom-in}
 .studio-grid a:first-child{grid-row:1/3}
@@ -159,18 +190,21 @@ html:has(.film.expanded){overflow:hidden}
   .viewer-controls button{pointer-events:all}
   .viewer-controls span{position:absolute;bottom:14px;left:0}
 }
-.first,.contact-grid{display:grid;align-items:start;grid-template-columns:42% 52%;justify-content:space-between;padding-block:var(--space)}
 /* Первый визит */
-.first h2{margin-bottom:22px}
+.first,.questions,.contact-grid{display:grid;align-items:start;grid-template-columns:42% 52%;justify-content:space-between;padding-block:clamp(48px,5.25vw,80px)}
+.first{border-top:1px solid var(--line);grid-template-rows:auto 1fr;row-gap:25px}
+.visit-intro h2,.team h2{text-wrap:balance;margin-bottom:20px}
+.visit-intro p,.steps p,.team p,.faq p{color:var(--muted);text-wrap:pretty;font-size:clamp(16px,1.32vw,19px)}
+.visit-intro p{max-width:40ch}
+.visit-action{display:flex;flex-direction:column;align-items:start;gap:8px}
+.steps{grid-column:2;grid-row:1/3;display:grid;gap:24px;counter-reset:visit}
+.steps li{counter-increment:visit;position:relative;padding-left:clamp(52px,5vw,70px)}
+.steps li::before{content:counter(visit);position:absolute;left:0;top:-3px;border:1px solid #b67a50;color:#824527;border-radius:50%;display:grid;place-items:center;width:clamp(33px,3vw,42px);aspect-ratio:1;font-family:var(--head);font-size:17px;font-weight:350}
+.steps h3{font-size:clamp(19px,1.5vw,24px);line-height:1.23;margin:0 0 7px}
+.team p+p{margin-top:.8em}
 .faq details{border-top:1px solid var(--line)}
 .faq details:last-child{border-bottom:1px solid var(--line)}
-.faq summary{font-size:clamp(18px,1.45vw,22px);font-weight:450;letter-spacing:-.018em;list-style:none;padding:24px 44px 24px 0;line-height:1.35;position:relative}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::before,.faq summary::after{content:'';position:absolute;width:18px;top:50%;right:5px;height:2px;background:var(--clay)}
-.faq summary::after{transform:rotate(90deg)}
-.faq details[open] summary::after{transform:none}
-.faq summary:hover{color:var(--clay)}
-.faq p{color:var(--muted);margin:-7px 30px 24px 0}
+.faq p{margin:-7px 30px 24px 0}
 .faq .link{margin:-10px 0 20px}
 /* Контакты */
 .contacts{background:var(--sand)}
@@ -196,14 +230,13 @@ dialog::backdrop{background:#24150696;backdrop-filter:blur(4px)}
 dialog h2{font-size:clamp(21px,3.4vw,27px);padding-right:21px}
 dialog .where{font-size:16px;margin-top:12px}
 dialog .where .ic{width:19px;height:19px}
-fieldset{margin:22px 0 17px;display:grid;gap:6px;min-width:0}
-legend,dialog label[for]{font-size:17px;font-weight:500;padding:0;display:block;margin-bottom:8px}
+.format-label{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:19px 0 8px}
+#cost{font-size:17px;color:#79472f;font-weight:500;white-space:nowrap}
+#booking .format-label label{margin:0}
+dialog label[for]{font-size:17px;font-weight:500;display:block;margin:18px 0 8px}
 label span{font-size:14px;color:var(--muted);font-weight:350;margin-left:4px}
-fieldset label{display:flex;align-items:center;padding:11px 14px;min-height:47px;font-size:16px;line-height:1.3;cursor:pointer;gap:11px}
-fieldset label,input[type=text]{border:1px solid var(--line);border-radius:13px}
-fieldset label:has(input:checked){background:var(--sand);border-color:var(--clay)}
-input[type=radio]{margin:0;accent-color:var(--clay);width:18px;height:18px;flex-shrink:0}
-input[type=text]{display:block;width:100%;font-size:16px;background:#fffcf8;padding:12px}
+#format,input[type=text]{display:block;width:100%;font-size:16px;background:#fffcf8;border:1px solid #b9a998;border-radius:13px;padding:12px;min-height:48px}
+#format{white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
 input::placeholder{color:#74695f}
 #hint{font-size:16px;color:var(--muted);margin:18px 0;line-height:1.4}
 dialog .actions{gap:10px}
@@ -220,6 +253,7 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
   .hero .actions{gap:20px}
   .choice{padding:27px}
   .choice p,.faq p{font-size:17px}
+  .tariffs li a{font-size:16px}
   .documents{gap:5px 15px}
 }
 @media(max-width:970px){
@@ -239,7 +273,7 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
   .hero{grid-template-columns:52% 46%}
   .intro .button{font-size:15px;min-height:50px;padding-inline:15px;gap:8px}
   .intro .more{font-size:15px}
-  .hero .actions{gap:12px}
+  .hero .actions{gap:14px}
   h1{font-size:5.38vw}
   .choice{padding:24px}
   .choice h3{font-size:2.55vw}
@@ -252,7 +286,6 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
   .up{position:absolute;top:50px;right:0}
 }
 @media(max-width:829px) and (min-width:761px){
-  .intro .more{display:none}
   .intro p{max-width:34ch}
   .where{font-size:14px}
   .intro .actions{margin-top:22px}
@@ -266,16 +299,16 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
   .mobile-phone{display:block;color:var(--clay)}
   .brand img{width:110px}
   .button.small{margin-left:auto;min-height:42px;padding:10px 18px;font-size:15px}
-  .hero,.choices,.first,.contact-grid{grid-template-columns:1fr}
+  .hero,.choices,.first,.questions,.contact-grid,.tariffs{grid-template-columns:1fr}
   .hero{padding-block:36px 40px;gap:30px}
   .film{aspect-ratio:4/3}
   .transport button{width:44px;height:44px}
   .film-controls{padding:42px 15px 0}
   .film .time{font-size:14px}
   .benefits{padding-block:44px}
-  .reasons,.studio-grid{margin-top:24px}
+  .reasons,.studio-grid{margin-top:21px}
   .reasons{border-bottom:1px solid #ffffff3d}
-  .reason{gap:16px;padding:18px 0;font-size:17px;font-weight:450}
+  .reason{gap:12px;padding:15px 0;font-size:17px;font-weight:450}
   .reason .ic{transform:rotate(90deg);width:20px}
   .reason[aria-expanded=true] .ic{transform:rotate(-90deg)}
   .answer{padding:0 4px 19px 0}
@@ -293,24 +326,41 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
   .intro{padding-bottom:0}
   h1{font-size:min(10.16vw,62px);margin:18px 0 20px;letter-spacing:-.052em;line-height:1.13}
   .intro p{font-size:clamp(17px,4.4vw,20px);line-height:1.47;max-width:37ch;letter-spacing:-.01em}
-  .intro .actions{margin-top:23px;gap:18px;flex-wrap:wrap}
+  .intro .actions{flex-wrap:nowrap;margin-top:20px;gap:clamp(10px,4vw,22px)}
   .intro .button{font-size:16px;padding:13px 20px;gap:13px;min-height:51px}
   .intro .more{font-size:15px}
   h2{font-size:clamp(26px,6.6vw,36px);line-height:1.22}
-  .formats{display:block}
-  .price-link{margin-top:16px}
+  .formats{padding:42px 0 30px}
+  .formats-head{flex-direction:column;align-items:start}
+  .duration{font-size:15px}
+  .intro-prices{font-size:16px;max-width:100%}
+  .intro-prices div{padding-block:5px}
+  .choice .rate{padding-top:14px}
+  .choice .link{margin-top:6px}
+  .plans{margin-top:14px}
+  .plans summary{font-size:17px;padding-right:32px}
+  .tariffs{gap:26px;margin:15px 0 20px}
+  .tariffs p{margin:10px 0 14px}
+  .tariffs li a{gap:8px;font-size:16px}
+  .tariffs small{font-size:14px}
+  .goals{font-size:16px;margin-top:13px}
   .choices{margin-top:22px;gap:12px}
   .choice h3{font-size:clamp(21px,5.1vw,27px)}
   .choice p{margin-bottom:13px}
   .size{margin:2px 0 13px}
   .people{height:36px}
   .link{font-size:16px;gap:8px}
-  .first{gap:22px}
-  .first h2{margin:0 0 5px}
-  .first h2 br{display:none}
+  .first,.questions{gap:26px;padding-block:42px}
+  .team h2,.first h2{margin-bottom:13px}
+  .steps{grid-column:1;grid-row:auto;gap:18px}
+  .steps li{padding-left:44px}
+  .steps li::before{width:30px;font-size:15px}
+  .steps h3{font-size:18px}
+  .visit-action{gap:4px}
+  .visit-action .button{font-size:16px;min-height:51px;padding:13px 20px}
+  :is(.faq,.plans) summary::before,:is(.faq,.plans) summary::after{right:1px;width:15px}
   .faq summary{font-size:17px;padding:18px 30px 18px 0}
   .faq p{margin:0 15px 20px 0;font-size:16px}
-  .faq summary::before,.faq summary::after{right:1px;width:15px}
   .contact-grid{padding-block:44px;gap:27px}
   address{margin:16px 0 2px}
   .contact-info{border-top:1px solid #d5c2ae;padding-top:29px}
@@ -323,16 +373,13 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
   .up{top:36px}
 }
 @media(max-width:460px){
-  .intro .more{display:none}
-  .intro .button{font-size:16px;padding-inline:24px;gap:18px;min-height:51px}
+  .intro .button{font-size:16px;padding-inline:18px;gap:12px;min-height:51px}
   .hero{padding-top:28px;gap:26px}
   .intro p{max-width:100%}
   .choice{padding:22px}
   dialog{padding:28px 20px}
   dialog .where{font-size:14px}
   dialog .button,.contact-info .button{font-size:15px;gap:6px;padding:12px 8px}
-  fieldset{margin-top:18px}
-  fieldset label{padding:10px;min-height:44px;font-size:15px}
   label span{font-size:12px}
   dialog label[for]{font-size:16px}
   .close{top:9px;right:6px}
@@ -351,6 +398,9 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
   .intro .where{font-size:12px;gap:4px}
   .intro .where .ic{width:16px}
   .intro p{font-size:16px}
+  .intro-prices{font-size:15px}
+  .intro .button{font-size:15px;padding-inline:14px;gap:8px}
+  .intro .more{font-size:14px;gap:4px}
   .choice{padding:20px 17px}
   .choice h3{font-size:19px}
   .choice .link{font-size:15px}
@@ -359,6 +409,8 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
   dialog{padding-inline:16px}
   dialog .where{font-size:13px}
   dialog label[for] span{display:block;margin-left:0}
+  #format{font-size:16px;padding-inline:6px}
+  #cost{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
