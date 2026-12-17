@@ -72,7 +72,7 @@
       });
     }
     function syncVisibility() {
-      if (document.hidden || !visible || one('#booking').open) video.pause();
+      if (document.hidden || !visible || one('dialog[open]')) video.pause();
       else if (automatic && !stopped && video.paused) start();
     }
     function toggle() {
@@ -139,7 +139,8 @@
       if (!automatic) video.pause();
       else syncVisibility();
     });
-    new MutationObserver(syncVisibility).observe(one('#booking'), {attributes:true,attributeFilter:['open']});
+    const observer = new MutationObserver(syncVisibility);
+    all('dialog').forEach(dialog => observer.observe(dialog, {attributes:true,attributeFilter:['open']}));
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
         visible = entry.intersectionRatio >= 0.25 || expanded();
@@ -198,10 +199,87 @@
     booking.scrollTop = 0;
     choice.focus({preventScroll:true});
   }));
-  one('.close').addEventListener('click', () => booking.close());
+  one('.close', booking).addEventListener('click', () => booking.close());
   booking.addEventListener('click', event => {
     if (event.target !== booking) return;
     const rect = booking.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) booking.close();
   });
+
+  // На широком экране показываем один ответ справа. На узком каждый
+  // открывается прямо под своей кнопкой, без скачков от сворачивания соседей.
+  const reasons = one('.reasons');
+  const buttons = all('.reason', reasons);
+  const compact = matchMedia('(max-width:760px)');
+  let selected = buttons[0];
+  function showReason(button, open) {
+    button.setAttribute('aria-expanded', String(open));
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+    if (open && !compact.matches) button.setAttribute('aria-disabled', 'true');
+    else button.removeAttribute('aria-disabled');
+  }
+  function selectReason(button) {
+    selected = button;
+    buttons.forEach(item => showReason(item, item === selected));
+  }
+  reasons.style.setProperty('--rows', buttons.length);
+  selectReason(selected);
+  reasons.classList.add('ready');
+  buttons.forEach((button, i) => {
+    button.addEventListener('click', () => {
+      if (!compact.matches) return selectReason(button);
+      selected = button;
+      showReason(button, button.getAttribute('aria-expanded') !== 'true');
+    });
+    button.addEventListener('keydown', event => {
+      const keys = {ArrowDown:i + 1, ArrowUp:i - 1, Home:0, End:buttons.length - 1};
+      if (!Object.hasOwn(keys, event.key)) return;
+      event.preventDefault();
+      const next = buttons[(keys[event.key] + buttons.length) % buttons.length];
+      next.focus();
+      if (!compact.matches) selectReason(next);
+    });
+  });
+  compact.addEventListener('change', () => selectReason(selected));
+
+  const viewer = one('#viewer');
+  const photos = all('.studio-grid a');
+  const stage = one('.viewer-photo', viewer);
+  let current = 0;
+  function showPhoto(index) {
+    current = (index + photos.length) % photos.length;
+    const picture = one('img', photos[current]).cloneNode();
+    picture.loading = 'eager';
+    picture.draggable = false;
+    stage.replaceChildren(picture);
+    one('.viewer-controls span', viewer).textContent = (current + 1) + ' из ' + photos.length;
+  }
+  photos.forEach((link, index) => link.addEventListener('click', event => {
+    if (!viewer.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    showPhoto(index);
+    viewer.showModal();
+  }));
+  one('.prev', viewer).addEventListener('click', () => showPhoto(current - 1));
+  one('.next', viewer).addEventListener('click', () => showPhoto(current + 1));
+  one('.close', viewer).addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', event => {
+    if (event.target === viewer) viewer.close();
+  });
+  viewer.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') showPhoto(current - 1);
+    if (event.key === 'ArrowRight') showPhoto(current + 1);
+  });
+  let start;
+  stage.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 ? event.touches[0] : null;
+  }, {passive:true});
+  stage.addEventListener('touchcancel', () => {start = null});
+  stage.addEventListener('touchend', event => {
+    if (!start || event.touches.length || window.visualViewport?.scale > 1) return;
+    const dx = event.changedTouches[0].clientX - start.clientX;
+    const dy = event.changedTouches[0].clientY - start.clientY;
+    if (Math.abs(dx) > Math.max(42, Math.abs(dy) * 1.4)) showPhoto(current + (dx > 0 ? -1 : 1));
+    start = null;
+  }, {passive:true});
 })();

@@ -32,11 +32,5 @@ subprocess.run(command+['-filter_complex_threads','3','-filter_complex',';'.join
   '-bufsize','5400k','-g','60','-profile:v','high','-level','4.0','-r','30','-frames:v','660',
   '-color_primaries','bt709','-colorspace','bt709','-color_trc','bt709','-movflags','+faststart',str(film)],check=True)
 subprocess.run(['ffmpeg','-y','-loglevel','error','-i',str(film),'-frames:v','1','-c:v','libwebp','-quality','90',str(target/'cover.webp')],check=True)
-# Still frames for the three benefits. Same color treatment as the film.
-for ident,seek,x,name in [(48559,'6.0',192,'posture'),(48565,'8.35',0,'mobility'),(48561,'4.8',192,'balance')]:
-    filt = ("crop=1728:1080:"+str(x)+":0,scale=864:540:flags=lanczos,"
-            "eq=contrast=1.04:brightness=0.016:saturation=0.86:gamma=1.06,"
-            "colorbalance=rs=0.025:gs=0.01:bs=0.002:rm=0.026:gm=0.007:bm=-0.025:rh=0.015:bh=-0.035")
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-ss',seek,'-i',str(source/f'{ident}-1080.mp4'),'-vf',filt,'-frames:v','1','-c:v','libwebp','-quality','85',str(target/(name+'.webp'))],check=True)
 # Альтернатива для браузеров без декодера H.264.
 subprocess.run(['ffmpeg','-loglevel','error','-y','-i',str(film),'-an','-vf','scale=896:672:flags=lanczos','-c:v','libvpx-vp9','-pix_fmt','yuv420p','-b:v','0','-crf','30','-speed','4','-tile-columns','2','-row-mt','1','-g','60','-threads','6',str(target/'reformer.webm')], check=True)

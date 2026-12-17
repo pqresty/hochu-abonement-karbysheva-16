@@ -1,6 +1,6 @@
 # Пример занятия на реформере
 
-Монтаж длится 22 секунды и состоит из семи планов. Материалы взяты на [Mixkit](https://mixkit.co/free-stock-video/pilates/). На страницах перечисленных клипов указана [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree). Монтаж и стоп-кадры служат иллюстрацией. Локация и участники съёмки не относятся к студии на Карбышева.
+Монтаж длится 22 секунды и состоит из семи планов. Материалы взяты на [Mixkit](https://mixkit.co/free-stock-video/pilates/). На страницах перечисленных клипов указана [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree). Ролик служит иллюстрацией. Локация и участники съёмки не относятся к студии на Карбышева.
 
 ## Кадры в порядке монтажа
 
@@ -11,11 +11,6 @@
 - [48552 · Women doing leg exercise](https://mixkit.co/free-stock-video/women-doing-leg-exercise-48552/)
 - [48563 · Young women do leg stretching](https://mixkit.co/free-stock-video/young-women-do-leg-stretching-48563/)
 - [48561 · Young women doing exercise in front of the mirror](https://mixkit.co/free-stock-video/young-women-doing-exercise-in-front-of-the-mirror-48561/)
-
-## Дополнительные кадры для раздела о пользе занятий
-
-- [48559 · Young women doing arm exercise with fitness coach](https://mixkit.co/free-stock-video/young-women-doing-arm-exercise-with-fitness-coach-48559/)
-- [48565 · Young woman working out at the sports center](https://mixkit.co/free-stock-video/young-woman-working-out-at-the-sports-center-48565/)
 
 ## Повторный монтаж
 
