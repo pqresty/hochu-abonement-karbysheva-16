@@ -412,6 +412,36 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
   #format{font-size:16px;padding-inline:6px}
   #cost{font-size:16px}
 }
+/* Общее расписание и ближайшие занятия на реформерах */
+.schedule{display:grid;grid-template-columns:42% 52%;justify-content:space-between;border-top:1px solid var(--line);padding-block:clamp(38px,4vw,60px)}
+.schedule .calendar-link{margin-top:12px;justify-content:start}
+.schedule p{color:var(--muted);max-width:52ch;font-size:clamp(16px,1.32vw,19px);text-wrap:pretty}
+.schedule .button{margin-top:19px;min-height:50px;font-size:16px;padding:12px 21px;gap:12px}
+#next-lessons{margin-bottom:20px}
+#next-lessons h3{font-size:clamp(20px,1.6vw,25px)}
+#next-lessons p{margin:6px 0 16px;font-size:15px}
+.times{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.times li{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px;padding-block:9px}
+.times time{font-weight:500;display:block;font-variant-numeric:tabular-nums}
+.times small{display:block;color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+.times a{font-size:16px;flex-shrink:0;gap:6px}
+.show-times{margin-top:5px;text-decoration:underline;text-underline-offset:4px}
+#booking .calendar-link{font-size:15px;min-height:38px;justify-content:start}
+#booking .calendar-link .ic{width:16px}
+#booking .calendar-link + #hint{margin-top:4px}
+@media(min-width:971px) and (max-width:1199px){
+  .bar nav{gap:clamp(10px,1.3vw,15px)}
+  .bar-inner{gap:13px}
+}
+@media(max-width:760px){
+  .schedule{grid-template-columns:1fr;padding-block:32px;gap:8px}
+  .schedule .calendar-link{margin-top:6px;gap:6px}
+  .schedule .button{width:100%;margin-top:15px;font-size:16px;gap:8px;padding-inline:12px}
+  .times li,.times a{font-size:15px}
+}
+@media(max-width:370px){
+  .schedule .button,.schedule .calendar-link,#booking .calendar-link{font-size:14px;gap:6px}
+}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important}

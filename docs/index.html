@@ -8,8 +8,8 @@
   <title>Пилатес на реформере на Карбышева, 16 в Москве | Хочу абонемент</title>
   <meta name="description" content="Пилатес на реформере в студии «Хочу абонемент» на бульваре Генерала Карбышева, 16. Мини-группа до 3 человек — 2 900 ₽, пробное индивидуальное занятие — 3 600 ₽. Продолжительность 55 минут.">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-  <link rel="stylesheet" href="style.css?v=4">
-  <script defer src="page.js?v=4"></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script defer src="page.js?v=5"></script>
 </head>
 <body id="top">
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -26,6 +26,7 @@
     <nav id="nav" aria-label="Основное меню">
       <a href="#reformer">О занятиях</a>
       <a href="#formats">Цены</a>
+      <a href="#schedule">Расписание</a>
       <a href="#first">Первый раз</a>
       <a href="#studio">Студия</a>
       <a href="#contacts">Контакты</a>
@@ -219,6 +220,24 @@
     </details>
   </section>
 
+  <section id="schedule" class="wrap schedule" aria-labelledby="schedule-title">
+    <div>
+      <h2 id="schedule-title">Расписание</h2>
+      <a class="link calendar-link" href="https://hochuabonement.ru/unionpark#schedule" target="_blank" rel="noopener noreferrer">Общее расписание Карбышева <svg class="ic" aria-hidden="true"><use href="#jump"/></svg></a>
+    </div>
+    <div>
+      <div id="next-lessons" hidden>
+        <h3>На реформере в&nbsp;доме&nbsp;16</h3>
+        <p>Ближайшие две недели, время московское</p>
+        <ul class="times"></ul>
+        <button type="button" class="link show-times" aria-expanded="false" aria-controls="more-times" hidden>Ещё занятия</button>
+        <ul class="times" id="more-times" hidden></ul>
+      </div>
+      <p class="schedule-help">Если в&nbsp;расписании нет подходящего занятия на&nbsp;реформере, напишите, когда вам удобно. Подберём время в&nbsp;зале на&nbsp;Карбышева,&nbsp;16.</p>
+      <a class="button" href="#contacts" data-book="any" aria-haspopup="dialog">Написать администратору <svg class="ic" aria-hidden="true"><use href="#jump"/></svg></a>
+    </div>
+  </section>
+
   <section id="first" class="wrap first" aria-labelledby="first-title">
     <div class="visit-intro">
       <h2 id="first-title">Первое занятие</h2>
@@ -350,6 +369,7 @@
   </select>
   <label for="time">Когда вам удобно? <span>Необязательно</span></label>
   <input id="time" type="text" maxlength="96" placeholder="По будням после 18:00" autocomplete="off">
+  <a class="link calendar-link" href="https://hochuabonement.ru/unionpark#schedule" target="_blank" rel="noopener noreferrer">Общее расписание Карбышева <svg class="ic" aria-hidden="true"><use href="#jump"/></svg></a>
   <p id="hint">Отправьте готовое сообщение в&nbsp;мессенджере. Администратор предложит время и&nbsp;подтвердит запись.</p>
   <div class="actions">
     <a href="https://t.me/beflexifit" data-chat="tg" class="button" target="_blank" rel="noopener noreferrer">Telegram <svg class="ic" aria-hidden="true"><use href="#jump"/></svg></a>

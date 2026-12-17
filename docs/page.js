@@ -166,6 +166,7 @@
       link.href = channels[link.dataset.chat] + '?text=' + encodeURIComponent(message);
     });
   }
+  let pickedTime = '';
   function draft() {
     const when = time.value.trim();
     const option = format.selectedOptions[0];
@@ -174,23 +175,35 @@
     const choice = format.value === 'any'
       ? 'Помогите, пожалуйста, выбрать формат занятия.'
       : option.textContent + ' · ' + cost;
-    const message = [intro, choice, when && 'Мне удобно ' + when, 'Подскажите, пожалуйста, какое время свободно?'];
+    const question = pickedTime ? 'Подтвердите, пожалуйста, можно ли записаться на это время.' : 'Подскажите, пожалуйста, какое время свободно?';
+    const message = [intro, choice, when && 'Мне удобно ' + when, question];
     updateChats(booking, message.filter(Boolean).join('\n'));
   }
   updateChats(one('.contacts'), intro + ' Подскажите, пожалуйста, какое время свободно?');
-  time.addEventListener('input', draft);
-  format.addEventListener('change', draft);
+  time.addEventListener('input', () => {
+    pickedTime = '';
+    draft();
+  });
+  format.addEventListener('change', () => {
+    if (pickedTime) time.value = pickedTime = '';
+    draft();
+  });
   // При запросе всех цен сразу показываем и абонементы.
   all('#nav a[href="#formats"], .intro .more').forEach(link => link.addEventListener('click', () => {
     one('#plans').open = true;
   }));
-  all('[data-book]').forEach(link => link.addEventListener('click', event => {
-    if (!booking.showModal) return;
-    event.preventDefault();
-    format.value = link.dataset.book;
+  function openBooking(key, slot = '') {
+    if (slot || pickedTime) time.value = slot;
+    pickedTime = slot;
+    format.value = key;
     draft();
     booking.showModal();
     booking.scrollTop = 0;
+  }
+  all('[data-book]').forEach(link => link.addEventListener('click', event => {
+    if (!booking.showModal) return;
+    event.preventDefault();
+    openBooking(link.dataset.book);
   }));
   one('.close', booking).addEventListener('click', () => booking.close());
   booking.addEventListener('click', event => {
@@ -198,6 +211,129 @@
     const rect = booking.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) booking.close();
   });
+
+  // Карбышева, 13А и 16 используют одно расписание в Fitbase (клуб 1).
+  // Читаем только публичные занятия. Полное расписание и связь со студией
+  // доступны и без ответа виджета.
+  function setupSchedule() {
+    const section = one('#schedule');
+    const panel = one('#next-lessons');
+    const first = one('.times', panel);
+    const rest = one('#more-times');
+    const more = one('.show-times', panel);
+    const dateLabel = new Intl.DateTimeFormat('ru-RU', {
+      timeZone:'Europe/Moscow', day:'numeric', month:'long', weekday:'short'
+    });
+    const dateKey = new Intl.DateTimeFormat('sv-SE', {
+      timeZone:'Europe/Moscow', year:'numeric', month:'2-digit', day:'2-digit'
+    });
+    const clock = new Intl.DateTimeFormat('ru-RU', {
+      timeZone:'Europe/Moscow', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+    });
+
+    function getLesson(event) {
+      if (!event || Number(event.isOver) || Number(event.cancel) || Number(event.isOnline) || Number(event.stop_registration)) return;
+      const title = String(event.title || '').trim();
+      const label = (title + ' ' + (event.place || '')).toLowerCase();
+      const reformer = /реформер|reformer/.test(label);
+      const room16 = /(?:^|[^а-яa-z0-9])(?:[кk]|карбышева|д(?:ом)?\.?|зал)\s*[,№–-]?\s*16(?![а-яa-z0-9:])/.test(label);
+      if (!title || !(room16 || reformer) || /13\s*[аa]|коврик|пилатес[\s-]*мат|mat pilates/.test(label)) return;
+      const status = event.status_label?.text || '';
+      if (/закрыт|отмен|ожидани|нет мест|мест нет|окончен|заверш/i.test(status)) return;
+      if (Number(event.max_register) > 0 && Number(event.count_register) >= Number(event.max_register)) return;
+      // display_start — время для клиента. start может включать подготовку зала.
+      const display = String(event.display_start || '').match(/^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)/);
+      const start = display ? Date.parse(display[1] + 'T' + display[2] + ':00+03:00') : Number(event.startTimestamp) * 1000;
+      if (!Number.isFinite(start) || start <= Date.now()) return;
+      const key = /сплит|вдво[её]м/.test(label) ? 'split'
+        : /пробн/.test(label) && /индивидуал|персонал/.test(label) ? 'trial'
+        : /индивидуал|персонал/.test(label) ? 'solo'
+        : /групп/.test(label) || Number(event.max_register) === 3 ? 'group' : 'any';
+      return {title, start, key};
+    }
+
+    function lessonRow(lesson) {
+      const row = document.createElement('li');
+      const info = document.createElement('div');
+      const date = document.createElement('time');
+      date.dateTime = new Date(lesson.start).toISOString();
+      date.textContent = dateLabel.format(lesson.start) + ' · ' + clock.format(lesson.start);
+      const name = document.createElement('small');
+      name.textContent = lesson.title;
+      info.append(date, name);
+      const link = document.createElement('a');
+      link.href = '#contacts';
+      link.className = 'link';
+      link.setAttribute('aria-haspopup','dialog');
+      link.setAttribute('aria-label', 'Уточнить запись на ' + lesson.title + ', ' + date.textContent);
+      link.append('Выбрать', one('.calendar-link .ic', section).cloneNode(true));
+      link.addEventListener('click', event => {
+        if (!booking.showModal) return;
+        event.preventDefault();
+        if (lesson.start <= Date.now()) {
+          load();
+          openBooking('any');
+          return;
+        }
+        openBooking(lesson.key, dateLabel.format(lesson.start) + ' в ' + clock.format(lesson.start));
+      });
+      row.append(info, link);
+      return row;
+    }
+    function expand(open) {
+      rest.hidden = !open;
+      more.setAttribute('aria-expanded', String(open));
+      more.textContent = open ? 'Свернуть' : 'Ещё занятия';
+    }
+    more.addEventListener('click', () => expand(rest.hidden));
+
+    let loadedAt = 0;
+    let pending = false;
+    async function load() {
+      if (pending) return;
+      const now = Date.now();
+      const start = dateKey.format(now);
+      const end = dateKey.format(now + 13 * 86400000);
+      const url = 'https://flexifit.fitbase.io/schedule-fitbase-widget/get-events?&start=' +
+        start + '&end=' + end + '&clubId=1';
+      pending = true;
+      const request = new AbortController();
+      const timeout = setTimeout(() => request.abort(), 6500);
+      try {
+        const response = await fetch(url, {signal:request.signal, credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store'});
+        if (!response.ok) throw new Error('Fitbase');
+        const events = await response.json();
+        if (!Array.isArray(events)) throw new Error('Fitbase');
+        const rows = events.map(getLesson).filter(item => item && dateKey.format(item.start) <= end)
+          .sort((a,b) => a.start-b.start).map(lessonRow);
+        first.replaceChildren(...rows.slice(0,4));
+        rest.replaceChildren(...rows.slice(4));
+        more.hidden = rows.length <= 4;
+        expand(false);
+        panel.hidden = !rows.length;
+        loadedAt = now;
+      } catch {
+        panel.hidden = true;
+        loadedAt = 0;
+      } finally {
+        clearTimeout(timeout);
+        pending = false;
+      }
+    }
+    function refresh() {
+      if (!document.hidden && Date.now() - loadedAt > 300000) load();
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) refresh();
+      }, {rootMargin:'320px'}).observe(section);
+    } else refresh();
+    document.addEventListener('visibilitychange', () => {
+      if (section.getBoundingClientRect().top < innerHeight && section.getBoundingClientRect().bottom > 0) refresh();
+    });
+    window.addEventListener('online', refresh);
+  }
+  setupSchedule();
 
   // На широком экране показываем один ответ справа. На узком каждый
   // открывается прямо под своей кнопкой, без скачков от сворачивания соседей.
