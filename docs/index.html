@@ -8,8 +8,8 @@
   <title>Пилатес на реформере на Карбышева, 16 в Москве | Хочу абонемент</title>
   <meta name="description" content="Пилатес на реформере в студии «Хочу абонемент» на бульваре Генерала Карбышева, 16. Мини-группы до 3 человек и индивидуальные занятия с тренером.">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="page.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="page.js?v=2"></script>
 </head>
 <body id="top">
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -24,7 +24,7 @@
     <a class="brand" href="#top"><img src="assets/brand.svg" width="135" height="50" alt="Хочу абонемент"></a>
     <nav id="nav" aria-label="Основное меню">
       <a href="#formats">Форматы занятий</a>
-      <a href="#reformer">О реформере</a>
+      <a href="#reformer">Польза занятий</a>
       <a href="#first">Первый раз</a>
       <a href="#contacts">Контакты</a>
       <a class="mobile-phone" href="tel:+79309880007">+7 930 988-00-07</a>
@@ -45,17 +45,29 @@
         <a class="more" href="#formats">Выбрать формат<svg class="ic down" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
     </div>
-    <div class="gallery" role="region" aria-label="Упражнения на реформере" aria-roledescription="Карусель">
-      <img class="slide active" src="assets/photos/1.webp" width="1254" height="1254" fetchpriority="high" alt="Наклон в сторону с опорой на перекладину реформера">
-      <img class="slide" src="assets/photos/2.webp" width="1254" height="1254" aria-hidden="true" loading="lazy" alt="Постановка стоп на перекладину для работы ногами">
-      <img class="slide" src="assets/photos/3.webp" width="1254" height="1254" aria-hidden="true" loading="lazy" alt="Упражнение с петлями для рук на подвижной платформе">
-      <div class="gallery-controls">
-        <div class="counter" aria-hidden="true"><span id="current">01</span><i></i><span id="total">03</span></div>
-        <span class="sr" id="announcement" aria-live="polite" aria-atomic="true"></span>
-        <button type="button" aria-label="Предыдущий кадр" id="prev"><svg class="ic back" aria-hidden="true"><use href="#arrow"/></svg></button>
-        <button type="button" aria-label="Следующий кадр" id="next"><svg class="ic" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <figure class="film">
+      <video id="lesson" width="1120" height="840" poster="assets/video/cover.webp"
+             controls playsinline muted loop preload="metadata" aria-label="Пример занятия в мини-группе"
+             aria-describedby="film-description">
+        <source src="assets/video/reformer.mp4" type="video/mp4">
+        <source src="assets/video/reformer.webm" type="video/webm">
+      </video>
+      <figcaption class="sr" id="film-description">Пример тренировки на реформерах, 22 секунды без звука. Три участницы под руководством тренера выполняют упражнения с опорой на руки, работают с петлями лёжа и сидя, затем тренируют равновесие стоя. Иллюстративные кадры Mixkit.</figcaption>
+      <div class="film-controls" hidden>
+        <div class="transport">
+          <button type="button" class="play" aria-controls="lesson" aria-label="Смотреть видео">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play-icon" d="M7 4.7Q7 3.2 8.5 4.1L20 11Q21.6 12 20 13L8.5 19.9Q7 20.8 7 19.3Z"/><path class="pause-icon" d="M5 5h5v14H5zm9 0h5v14h-5z"/></svg>
+          </button>
+          <span class="film-title">Пример занятия</span>
+          <span class="time">0:22</span>
+          <button type="button" class="expand" aria-controls="lesson" aria-label="На весь экран">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+          </button>
+        </div>
+        <input type="range" min="0" max="22" value="0" step="0.05" aria-controls="lesson" aria-label="Перемотка видео">
       </div>
-    </div>
+      <p class="film-error" hidden>Пример занятия <a download="reformer.mp4">Скачать видео</a></p>
+    </figure>
   </section>
 
   <section id="formats" class="wrap formats" aria-labelledby="formats-title">
@@ -89,25 +101,31 @@
     <a class="price-link link" href="#contacts" data-book="price" aria-haspopup="dialog">Узнать цены и расписание <svg class="ic" aria-hidden="true"><use href="#jump"/></svg></a>
   </section>
 
-  <section id="reformer" class="equipment" aria-labelledby="equipment-title">
-    <div class="wrap equipment-grid">
-      <div class="equipment-copy">
-        <h2 id="equipment-title">Как работает <br>реформер</h2>
-        <p>Представьте, что вы лежите на&nbsp;спине и&nbsp;упираетесь стопами в&nbsp;перекладину. Выпрямляете ноги&nbsp;— и&nbsp;платформа плавно отъезжает. Сгибаете&nbsp;— и&nbsp;медленно возвращаете её&nbsp;на&nbsp;место.</p>
-        <p>Пружины могут помогать движению или добавлять сопротивление. Тренер настраивает их&nbsp;под вас и&nbsp;показывает, как двигаться в&nbsp;обе стороны без&nbsp;рывков.</p>
-      </div>
-      <div class="diagram" data-active="platform"><div class="machine">
-        <img src="assets/reformer.svg" alt="Петли, подвижная платформа и перекладина реформера" width="640" height="274"><span class="dot" aria-hidden="true"></span></div>
-        <div class="parts" role="group" aria-label="Детали реформера">
-          <button type="button" aria-controls="straps" data-part="straps" aria-pressed="false">Петли</button>
-          <button type="button" aria-controls="platform" data-part="platform" aria-pressed="true">Платформа</button>
-          <button type="button" aria-controls="bar" data-part="bar" aria-pressed="false">Перекладина</button>
-        </div>
-        <div class="part-text" aria-live="polite">
-          <p id="straps" hidden>В петли продевают кисти или стопы. Когда вы тянете за ремни, платформа движется вместе с вами.</p>
-          <p id="platform">На мягкой платформе можно лежать, сидеть или стоять на коленях. Она скользит по направляющим.</p>
-          <p id="bar" hidden>На перекладину опираются руками или стопами. Тренер подберёт её положение под ваш рост и упражнение.</p>
-        </div>
+  <section id="reformer" class="benefits" aria-labelledby="benefits-title">
+    <div class="wrap">
+      <h2 id="benefits-title">Что дают занятия на&nbsp;реформере</h2>
+      <div class="benefits-grid">
+        <article>
+          <img src="assets/video/posture.webp" width="864" height="540" loading="lazy" alt="Участница сидит с прямой спиной и тянет петли реформера">
+          <div>
+            <h3>Осанка без&nbsp;напряжения</h3>
+            <p>На&nbsp;реформере вы&nbsp;укрепляете глубокие мышцы живота и&nbsp;спины. Со&nbsp;временем замечаете, что за&nbsp;рабочим столом сидите прямо, а&nbsp;плечи расслаблены.</p>
+          </div>
+        </article>
+        <article>
+          <img src="assets/video/mobility.webp" width="864" height="540" loading="lazy" alt="Упражнение на подвижность с опорой на руки">
+          <div>
+            <h3>Свобода движений</h3>
+            <p>Плавные наклоны и&nbsp;повороты развивают подвижность спины и&nbsp;плеч. Легче дотянуться до&nbsp;верхней полки или повернуться и&nbsp;взять сумку с&nbsp;заднего сиденья машины.</p>
+          </div>
+        </article>
+        <article>
+          <img src="assets/video/balance.webp" width="864" height="540" loading="lazy" alt="Три участницы удерживают равновесие стоя на реформерах">
+          <div>
+            <h3>Сила и&nbsp;равновесие</h3>
+            <p>Вы&nbsp;укрепляете мышцы ног и&nbsp;ягодиц, учитесь удерживать равновесие. Становится проще подняться по&nbsp;лестнице с&nbsp;сумками или встать с&nbsp;пола без&nbsp;помощи рук.</p>
+          </div>
+        </article>
       </div>
     </div>
   </section>

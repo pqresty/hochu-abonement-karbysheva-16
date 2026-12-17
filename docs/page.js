@@ -29,47 +29,130 @@
   });
   matchMedia('(max-width:970px)').addEventListener('change', () => setMenu(false));
 
-  const gallery = one('.gallery');
-  const slides = all('.slide');
-  const digits = n => String(n).padStart(2, '0');
-  let active = 0;
-  function show(index) {
-    active = (index + slides.length) % slides.length;
-    slides.forEach((slide, i) => {
-      slide.classList.toggle('active', i === active);
-      slide.setAttribute('aria-hidden', String(i !== active));
-    });
-    one('#current').textContent = digits(active + 1);
-    one('#announcement').textContent = (active + 1) + ' из ' + slides.length + '. ' + slides[active].alt;
-  }
-  one('#total').textContent = digits(slides.length);
-  one('#prev').addEventListener('click', () => show(active - 1));
-  one('#next').addEventListener('click', () => show(active + 1));
-  gallery.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft') show(active - 1);
-    if (event.key === 'ArrowRight') show(active + 1);
-  });
-  let swipe;
-  gallery.addEventListener('touchstart', event => {
-    swipe = event.touches.length === 1 && !event.target.closest('button') ? event.touches[0] : null;
-  }, {passive: true});
-  gallery.addEventListener('touchcancel', () => { swipe = null; });
-  gallery.addEventListener('touchend', event => {
-    if (!swipe) return;
-    const dx = event.changedTouches[0].clientX - swipe.clientX;
-    const dy = event.changedTouches[0].clientY - swipe.clientY;
-    if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.4)) show(active + (dx > 0 ? -1 : 1));
-    swipe = null;
-  }, {passive: true});
+  // Оставляем системный проигрыватель, если скрипты отключены.
+  function setupFilm() {
+    const frame = one('.film');
+    const video = one('#lesson');
+    const controls = one('.film-controls', frame);
+    const play = one('.play', frame);
+    const expand = one('.expand', frame);
+    const bar = one('input[type=range]', frame);
+    const timer = one('.time', frame);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let automatic = !reduce.matches && !navigator.connection?.saveData;
+    let visible = false;
+    let stopped = false;
 
-  const parts = all('[data-part]');
-  parts.forEach(button => button.addEventListener('click', () => {
-    parts.forEach(item => {
-      item.setAttribute('aria-pressed', String(item === button));
-      document.getElementById(item.dataset.part).hidden = button !== item;
+    function syncButton() {
+      frame.classList.toggle('playing', !video.paused);
+      play.setAttribute('aria-label', video.paused ? 'Смотреть видео' : 'Пауза');
+    }
+    function syncProgress() {
+      if (!Number.isFinite(video.duration) || !video.duration) return;
+      const remaining = Math.ceil(video.duration - video.currentTime);
+      timer.textContent = Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0');
+      bar.max = video.duration;
+      bar.value = video.currentTime;
+      bar.style.setProperty('--elapsed', (100 * video.currentTime / video.duration) + '%');
+      bar.setAttribute('aria-valuetext', Math.floor(video.currentTime) + ' из ' + Math.round(video.duration) + ' секунд');
+    }
+    function fail() {
+      if (!one('.film-error', frame).hidden) return;
+      video.controls = false;
+      controls.hidden = true;
+      one('.film-error a',frame).href = one('source', video).src;
+      one('.film-error',frame).hidden = false;
+      video.style.visibility = 'hidden';
+      frame.style.background = 'center / cover no-repeat url("' + video.poster + '")';
+    }
+    function start() {
+      video.play().catch(error => {
+        if (error.name === 'NotSupportedError') fail();
+        syncButton();
+      });
+    }
+    function syncVisibility() {
+      if (document.hidden || !visible || one('#booking').open) video.pause();
+      else if (automatic && !stopped && video.paused) start();
+    }
+    function toggle() {
+      stopped = !video.paused;
+      if (stopped) video.pause();
+      else {
+        automatic = true;
+        start();
+      }
+    }
+    function expanded() {
+      return document.fullscreenElement === frame || frame.classList.contains('expanded');
+    }
+    function syncExpand() {
+      expand.setAttribute('aria-label', expanded() ? 'Свернуть видео' : 'На весь экран');
+      one('path',expand).setAttribute('d',expanded()
+        ? 'M4 10h6V4m4 0v6h6m0 4h-6v6m-4 0v-6H4'
+        : 'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6');
+    }
+    async function toggleExpand() {
+      if (document.fullscreenElement === frame) return document.exitFullscreen();
+      if (frame.classList.contains('expanded')) {
+        frame.classList.remove('expanded');
+        syncExpand();
+        return;
+      }
+      if (frame.requestFullscreen && document.fullscreenEnabled) {
+        try {
+          await frame.requestFullscreen();
+          return;
+        } catch { /* Встроенный браузер может запретить полноэкранный режим. */ }
+      }
+      if (video.webkitEnterFullscreen && video.webkitSupportsFullscreen) {
+        try { video.webkitEnterFullscreen(); return; } catch { /* Разворачиваем в окне. */ }
+      }
+      frame.classList.add('expanded');
+      syncExpand();
+    }
+
+    video.addEventListener('error', fail);
+    all('source', video).at(-1).addEventListener('error', fail);
+    if (video.error || video.networkState === video.NETWORK_NO_SOURCE && !all('source',video).some(source => video.canPlayType(source.type))) return fail();
+    video.muted = true;
+    video.controls = false;
+    controls.hidden = false;
+    play.addEventListener('click', toggle);
+    video.addEventListener('click', toggle);
+    video.addEventListener('play', syncButton);
+    video.addEventListener('pause', syncButton);
+    video.addEventListener('loadedmetadata', syncProgress);
+    video.addEventListener('timeupdate', syncProgress);
+    bar.addEventListener('input', () => {
+      if (video.readyState > 0) video.currentTime = Number(bar.value);
+      syncProgress();
     });
-    one('.diagram').dataset.active = button.dataset.part;
-  }));
+    expand.addEventListener('click', toggleExpand);
+    document.addEventListener('fullscreenchange', syncExpand);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && frame.classList.contains('expanded')) toggleExpand();
+    });
+    document.addEventListener('visibilitychange', syncVisibility);
+    reduce.addEventListener('change', () => {
+      automatic = !reduce.matches;
+      if (!automatic) video.pause();
+      else syncVisibility();
+    });
+    new MutationObserver(syncVisibility).observe(one('#booking'), {attributes:true,attributeFilter:['open']});
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.intersectionRatio >= 0.25 || expanded();
+        syncVisibility();
+      }, {threshold:[0,0.25]}).observe(frame);
+    } else {
+      visible = true;
+      syncVisibility();
+    }
+    syncButton();
+    syncProgress();
+  }
+  setupFilm();
 
   const booking = one('#booking');
   const time = one('#time');
