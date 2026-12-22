@@ -28,7 +28,7 @@ button,input,select{color:inherit;font:inherit}
 button,fieldset{border:0;padding:0;background:none}
 button,summary{cursor:pointer}
 a,button,summary{touch-action:manipulation;transition:background .2s,color .2s,border-color .2s}
-a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,.film:focus-visible{outline:3px solid #d85311;outline-offset:4px}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d85311;outline-offset:4px}
 ::selection{background:#ffcbab;color:var(--ink)}
 img,svg{display:block}
 .ic{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -69,30 +69,12 @@ h1{font-size:min(5.15vw,76px);margin:clamp(21px,1.8vw,28px) 0 clamp(22px,2vw,33p
 .intro-prices div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:6px;border-bottom:1px solid var(--line)}
 .intro-prices dd{margin:0;color:#76452e;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 .intro .actions{margin-top:clamp(22px,2vw,34px)}
-/* Видео занятия */
-.film{isolation:isolate;position:relative;overflow:hidden;border-radius:var(--radius);background:var(--night);margin:0;aspect-ratio:4/3;width:100%}
-.film video{width:100%;height:100%;object-fit:cover;display:block}
-.film-controls,.film-error{position:absolute;inset:auto 0 0;color:#fff;padding:56px 4.3% 6px;background:linear-gradient(transparent,rgba(20,12,6,.45) 42%,rgba(20,12,6,.82));pointer-events:none}
-.transport{display:flex;align-items:center;gap:14px}
-.transport button,.up,.close{border-radius:50%;width:46px;height:46px;display:grid;place-items:center}
-.transport button{pointer-events:auto;flex:none;color:white;background:#21150940;border:1px solid #ffffffc4}
-.transport button:hover{background:var(--paper);color:var(--night)}
-.transport .play svg{width:23px;height:23px;fill:currentColor}
-.play .pause-icon,.playing .play-icon{display:none}
-.playing .pause-icon{display:block}
-.film-title{font-size:17px;line-height:1.2;font-weight:450}
-.time{margin-left:auto;font-size:15px;font-variant-numeric:tabular-nums}
-.film input{appearance:none;display:block;width:100%;pointer-events:auto;cursor:pointer;height:34px;background:linear-gradient(to right,#fff 0 var(--elapsed,0%),#ffffff6b var(--elapsed,0%) 100%) center/100% 3px no-repeat;margin:0}
-.film input::-webkit-slider-thumb{appearance:none;width:9px;height:9px;background:#fff;border-radius:50%}
-.film input::-moz-range-thumb{width:9px;height:9px;border:0;background:white;border-radius:50%}
-.film-error{padding-bottom:20px;pointer-events:auto;font-size:16px}
-.film-error a{display:inline-block;text-decoration:underline;margin-left:12px}
-.film:fullscreen,.film.expanded{background:#000;border-radius:0;aspect-ratio:auto}
-.film:fullscreen video,.film.expanded video{object-fit:contain}
-.film.expanded{position:fixed;inset:0;z-index:10;height:100dvh}
-html:has(.film.expanded){overflow:hidden}
-.film.expanded .film-controls,.film:fullscreen .film-controls{padding-bottom:max(6px,env(safe-area-inset-bottom))}
-.film video{cursor:pointer}
+.up,.close{border-radius:50%;width:46px;height:46px;display:grid;place-items:center}
+.hero-photo{align-self:stretch;display:block;position:relative;overflow:hidden;border-radius:var(--radius);background:var(--sand)}
+.hero-photo img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 66%;transition:transform .5s ease}
+.hero-photo span{position:absolute;bottom:20px;left:20px;display:flex;align-items:center;gap:14px;padding:12px 19px;border-radius:32px;background:var(--paper);font-size:16px;line-height:1.3}
+@media(hover:hover){.hero-photo:hover img{transform:scale(1.025)}}
+[hidden]{display:none!important}
 /* Сравнение форматов и тарифы */
 .formats{padding-block:var(--space) clamp(36px,4vw,60px)}
 .formats-head,.duration,.rate,.tariffs li a{display:flex;align-items:center;gap:12px}
@@ -201,6 +183,7 @@ details[open] summary::after{transform:none}
 .steps li{counter-increment:visit;position:relative;padding-left:clamp(52px,5vw,70px)}
 .steps li::before{content:counter(visit);position:absolute;left:0;top:-3px;border:1px solid #b67a50;color:#824527;border-radius:50%;display:grid;place-items:center;width:clamp(33px,3vw,42px);aspect-ratio:1;font-family:var(--head);font-size:17px;font-weight:350}
 .steps h3{font-size:clamp(19px,1.5vw,24px);line-height:1.23;margin:0 0 7px}
+.directions{margin:14px 0;max-width:51ch;color:var(--muted);font-size:clamp(16px,1.3vw,19px);text-wrap:pretty}
 .team p+p{margin-top:.8em}
 .faq details{border-top:1px solid var(--line)}
 .faq details:last-child{border-bottom:1px solid var(--line)}
@@ -235,11 +218,17 @@ dialog .where .ic{width:19px;height:19px}
 #booking .format-label label{margin:0}
 dialog label[for]{font-size:17px;font-weight:500;display:block;margin:18px 0 8px}
 label span{font-size:14px;color:var(--muted);font-weight:350;margin-left:4px}
-#format,input[type=text]{display:block;width:100%;font-size:16px;background:#fffcf8;border:1px solid #b9a998;border-radius:13px;padding:12px;min-height:48px}
-#format{white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+dialog select,dialog input{display:block;width:100%;font-size:16px;background:#fffcf8;border:1px solid #b9a998;border-radius:13px;padding:12px;min-height:48px}
+dialog select{white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
 input::placeholder{color:#74695f}
 #hint{font-size:16px;color:var(--muted);margin:18px 0;line-height:1.4}
 dialog .actions{gap:10px}
+#date-field{margin-top:8px}
+dialog input{min-width:0}
+.field-note{font-size:14px;color:var(--muted);line-height:1.4;margin-top:8px}
+.field-note:empty{display:none}
+.field-note.warn{color:#9e3717;font-weight:500}
+dialog [aria-disabled="true"]{opacity:.6;cursor:progress}
 dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
 .call{display:flex;font-size:16px;color:#734026;min-height:44px;margin:12px 0 -12px}
 @media(max-width:1130px){
@@ -257,9 +246,6 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
   .documents{gap:5px 15px}
 }
 @media(max-width:970px){
-  .film{aspect-ratio:1.09}
-  .transport{gap:9px}
-  .film-title{font-size:15px}
   :root{--bar:76px}
   .bar-phone{margin-left:auto}
   .bar-phone .ic{display:block}
@@ -301,10 +287,8 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
   .button.small{margin-left:auto;min-height:42px;padding:10px 18px;font-size:15px}
   .hero,.choices,.first,.questions,.contact-grid,.tariffs{grid-template-columns:1fr}
   .hero{padding-block:36px 40px;gap:30px}
-  .film{aspect-ratio:4/3}
-  .transport button{width:44px;height:44px}
-  .film-controls{padding:42px 15px 0}
-  .film .time{font-size:14px}
+  .hero-photo{aspect-ratio:4/3}
+  .hero-photo span{font-size:15px;bottom:14px;left:14px;padding:11px 16px}
   .benefits{padding-block:44px}
   .reasons,.studio-grid{margin-top:21px}
   .reasons{border-bottom:1px solid #ffffff3d}
@@ -388,10 +372,7 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
 }
 @media(max-width:370px){
   .wrap{width:calc(100% - 32px)}
-  .transport{gap:6px}
-  .film-title,.film .time{font-size:13px}
   .answer h3{font-size:19px}
-  .film-controls{padding-inline:10px}
   .bar-inner{gap:8px}
   .brand img{width:99px}
   .button.small{padding-inline:14px}
@@ -409,16 +390,17 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
   dialog{padding-inline:16px}
   dialog .where{font-size:13px}
   dialog label[for] span{display:block;margin-left:0}
-  #format{font-size:16px;padding-inline:6px}
+  dialog select{font-size:16px;padding-inline:6px}
   #cost{font-size:16px}
 }
 /* Общее расписание и ближайшие занятия на реформерах */
 .schedule{display:grid;grid-template-columns:42% 52%;justify-content:space-between;border-top:1px solid var(--line);padding-block:clamp(38px,4vw,60px)}
-.schedule .calendar-link{margin-top:12px;justify-content:start}
+.schedule .calendar-link{margin-top:16px;justify-content:start;max-width:35ch}
+.calendar-link{line-height:1.35;text-wrap:pretty}
 .schedule p{color:var(--muted);max-width:52ch;font-size:clamp(16px,1.32vw,19px);text-wrap:pretty}
 .schedule .button{margin-top:19px;min-height:50px;font-size:16px;padding:12px 21px;gap:12px}
 #next-lessons{margin-bottom:20px}
-#next-lessons h3{font-size:clamp(20px,1.6vw,25px)}
+#next-lessons h3{text-wrap:balance;line-height:1.28;font-size:clamp(20px,1.6vw,25px)}
 #next-lessons p{margin:6px 0 16px;font-size:15px}
 .times{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
 .times li{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px;padding-block:9px}
@@ -426,7 +408,7 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
 .times small{display:block;color:var(--muted);font-size:15px;overflow-wrap:anywhere}
 .times a{font-size:16px;flex-shrink:0;gap:6px}
 .show-times{margin-top:5px;text-decoration:underline;text-underline-offset:4px}
-#booking .calendar-link{font-size:15px;min-height:38px;justify-content:start}
+#booking .calendar-link{font-size:14px;min-height:38px;justify-content:start;margin:14px 0 8px;gap:6px}
 #booking .calendar-link .ic{width:16px}
 #booking .calendar-link + #hint{margin-top:4px}
 @media(min-width:971px) and (max-width:1199px){
@@ -445,4 +427,27 @@ dialog .button{flex:1;padding:13px 10px;min-height:50px;gap:10px}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important}
+}
+/* Обратный звонок */
+.other-contact{display:flex;align-items:center;justify-content:space-between;gap:4px 18px;flex-wrap:wrap;margin:12px 0 -12px}
+.other-contact .call{margin:0;gap:6px;white-space:nowrap}
+.callback-link,.other-contact .call,#callback-back{font-size:16px}
+.callback-link,#callback-back{text-decoration:underline;text-underline-offset:4px}
+.contact-info .callback-link{margin-top:8px;gap:6px}
+#callback-title{padding-right:28px}
+#request-info{white-space:pre-line;font-size:16px;color:var(--muted);margin:14px 0 0;overflow-wrap:anywhere;line-height:1.4}
+#callback-back{min-height:36px;margin-bottom:5px}
+#callback-host .button{width:100%;margin-top:16px}
+#callback-host label[for]{font-size:16px;margin-top:12px}
+.agreement{display:flex;align-items:start;gap:10px;margin:17px 0 12px;cursor:pointer}
+.agreement input{width:19px;height:19px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--clay)}
+.agreement span,.privacy-link{font-size:14px;line-height:1.35;margin:0}
+.agreement a,.privacy-link{color:var(--clay);text-decoration:underline;text-underline-offset:3px}
+#callback-status{overflow-wrap:anywhere}
+@media(max-width:480px){
+  .other-contact{justify-content:center;gap:0 12px}
+  .callback-link,.other-contact .call{font-size:14px}
+  .other-contact .call .ic{display:none}
+  #request-info{font-size:15px}
+  #callback-host label[for]{margin:9px 0 6px}
 }
