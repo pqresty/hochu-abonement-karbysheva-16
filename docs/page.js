@@ -373,7 +373,7 @@
     booking.scrollTop = 0;
   }
   function callbackText(direct) {
-    const text = ['Пилатес на реформере · Карбышева, 16'];
+    const text = ['Пилатес на реформере · бульвар Генерала Карбышева, 16'];
     if (direct) return text[0];
     const option = format.selectedOptions[0];
     const cost = option.dataset.cost;
@@ -476,7 +476,7 @@
         '+7' + phone.slice(-10), convenient && 'Удобное время звонка — ' + convenient,
         one('#request-info').textContent].filter(Boolean).join('\n');
       window.location.assign('mailto:hochuabonementup@yandex.ru?subject=' +
-        encodeURIComponent('Обратный звонок · Карбышева, 16') + '&body=' + encodeURIComponent(body));
+        encodeURIComponent('Обратный звонок · бульвар Генерала Карбышева, 16') + '&body=' + encodeURIComponent(body));
       callbackStatus.textContent = 'Если почта не открылась, напишите нам на hochuabonementup@yandex.ru или позвоните по телефону +7 930 988-00-07.';
     } finally {
       callbackBusy = false;
